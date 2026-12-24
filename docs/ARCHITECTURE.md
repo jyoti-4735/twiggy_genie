@@ -32,6 +32,12 @@ confirmation.
 **Status simulator.** Status is computed from elapsed time, so it needs no worker and
 survives restarts.
 
+**MCP.** Mounted in the same app at `/mcp`, stateless with JSON responses, so there is no
+session to lose on restart. The user comes only from the bearer token; no tool accepts a user
+id or an address. Rule failures return as tool errors with a code (`DISH_NOT_ALLOWED: ...`),
+so the model can read them and recover. These are static bearer tokens, not an OAuth flow.
+DNS-rebinding protection is off because every request must carry a token.
+
 ## Assumptions
 
 - Orders are delivered only within the user's city.

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     sim_seconds_per_minute: float = 2.0  # 1 delivery-minute lasts this many real seconds
     enforce_open_hours: bool = False  # is_open is always enforced; open_hours only if true
     enable_eval_endpoint: bool = True
+    public_url: str = "http://localhost:8000"
 
 
 settings = Settings()

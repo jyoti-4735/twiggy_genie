@@ -145,3 +145,8 @@ class OrderOut(BaseModel):
     delivery_address: str
     placed_at: str
     can_cancel: bool
+
+
+class SearchResult(BaseModel):
+    restaurants: list[RestaurantOut]
+    note: str

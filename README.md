@@ -5,8 +5,8 @@ Food ordering for AI assistants: a commerce API, an MCP server and a web agent.
 | Step | Status |
 |---|---|
 | 1. Commerce API, auth, safety rules | Done |
-| 2. MCP server (`/mcp`) | Next |
-| 3. Genie agent | - |
+| 2. MCP server (`/mcp`) | Done |
+| 3. Genie agent | Next |
 | 4. Web app | - |
 | 5. Evals | - |
 | 6. Deployment and bonus | - |
@@ -30,6 +30,32 @@ curl -X POST http://localhost:8000/api/eval/token -H 'content-type: application/
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
+## Connect an MCP client
+
+Endpoint: `http://localhost:8000/mcp` (Streamable HTTP), header `Authorization: Bearer <token>`.
+Get the token as above.
+
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`,
+`place_order`, `track_order`, `cancel_order`.
+
+**MCP Inspector**: run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the
+URL and add the `Authorization` header.
+
+**Cursor** (`~/.cursor/mcp.json`):
+
+```json
+{"mcpServers": {"twiggy": {"url": "http://localhost:8000/mcp",
+  "headers": {"Authorization": "Bearer <token>"}}}}
+```
+
+**Claude Desktop** (`claude_desktop_config.json`, through the `mcp-remote` bridge):
+
+```json
+{"mcpServers": {"twiggy": {"command": "npx",
+  "args": ["-y", "mcp-remote", "http://localhost:8000/mcp", "--header", "Authorization:${AUTH}"],
+  "env": {"AUTH": "Bearer <token>"}}}}
+```
+
 ## Layout
 
 ```
@@ -38,6 +64,7 @@ backend/app/
   domain/     pure rules: diet/allergens, ETA, opening hours, order lifecycle
   services/   auth, catalog, cart, orders (all business logic)
   api/        thin REST routes
+  mcp/        the eight MCP tools
 backend/tests/
 data/         the provided dataset
 docs/         ARCHITECTURE.md
