@@ -21,5 +21,13 @@ class Settings(BaseSettings):
     enable_eval_endpoint: bool = True
     public_url: str = "http://localhost:8000"
 
+    # Any OpenAI-compatible chat API (Gemini by default; Groq and OpenRouter also work)
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    llm_model: str = "gemini-3.5-flash-lite"
+    gemini_api_key: str = ""
+    llm_api_key: str = ""  # used instead of gemini_api_key when set
+    mcp_url: str = "http://127.0.0.1:8000/mcp"  # where Genie reaches the MCP server
+    agent_max_steps: int = 8
+
 
 settings = Settings()

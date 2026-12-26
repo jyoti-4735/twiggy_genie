@@ -6,8 +6,8 @@ Food ordering for AI assistants: a commerce API, an MCP server and a web agent.
 |---|---|
 | 1. Commerce API, auth, safety rules | Done |
 | 2. MCP server (`/mcp`) | Done |
-| 3. Genie agent | Next |
-| 4. Web app | - |
+| 3. Genie agent | Done |
+| 4. Web app | Next |
 | 5. Evals | - |
 | 6. Deployment and bonus | - |
 
@@ -56,6 +56,19 @@ URL and add the `Authorization` header.
   "env": {"AUTH": "Bearer <token>"}}}}
 ```
 
+## Chat with Genie
+
+Put `GEMINI_API_KEY=...` in `backend/.env`, start the server, then in a second terminal:
+
+```bash
+cd backend
+python -m app.agent.cli --diet veg --allergens peanut
+```
+
+The web app will use `POST /api/chat`, which streams server-sent events. To use another
+OpenAI-compatible provider set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`.
+If the server runs on another port, set `MCP_URL`.
+
 ## Layout
 
 ```
@@ -65,6 +78,7 @@ backend/app/
   services/   auth, catalog, cart, orders (all business logic)
   api/        thin REST routes
   mcp/        the eight MCP tools
+  agent/      Genie: agent loop, guards, LLM client, terminal chat
 backend/tests/
 data/         the provided dataset
 docs/         ARCHITECTURE.md

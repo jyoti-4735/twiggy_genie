@@ -18,7 +18,7 @@ so two concurrent calls create one order.
 
 **What the id does not prove.** It proves a preview happened for this exact cart, not that
 a human said yes: an external MCP client's model can call both tools in a row. The same
-applies to `confirm_high_value`. Genie will enforce the human "yes" in its own code (step 3).
+applies to `confirm_high_value`. Genie enforces the human "yes" in its own code (below).
 
 **Safety fails closed.** An allergen we cannot check is rejected. Cart, preview and place
 all call the same rule.
@@ -37,6 +37,23 @@ session to lose on restart. The user comes only from the bearer token; no tool a
 id or an address. Rule failures return as tool errors with a code (`DISH_NOT_ALLOWED: ...`),
 so the model can read them and recover. These are static bearer tokens, not an OAuth flow.
 DNS-rebinding protection is off because every request must carry a token.
+
+## Genie
+
+The model picks tools; code decides what is allowed.
+
+- **Ordering:** `place_order` is not in the model's tool list. After a preview, code stores the
+  confirmation id and writes the preview text. Only a message that is wholly a "yes" places it.
+  Any other message withdraws the offer. Above ₹2,000 it takes two.
+- **Chat restrictions:** price limit, delivery time, allergies and diet are read from the user's
+  words by pattern matching and applied to tool calls. An allergy we cannot check blocks ordering.
+- **Dish ids** must come from a search or menu result in the conversation.
+- **`cancel_order`** runs only if the message says "cancel"; `replace_cart` only after the user
+  has been told about the other restaurant.
+- **Ask or act:** this is the one judgement left to the model, by a prompt rule: ask only when
+  there is nothing to search for or nothing to refer to.
+- **Limits of this:** the patterns understand common English phrasing and a few Hinglish
+  words. Other wording relies on the model and on the profile rules enforced by the server.
 
 ## Assumptions
 

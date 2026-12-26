@@ -101,3 +101,9 @@ class OrderItem(Base):
     name: Mapped[str]  # snapshot: history must not change if the menu does
     price: Mapped[int]
     quantity: Mapped[int]
+
+
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    state: Mapped[dict] = mapped_column(JSON)

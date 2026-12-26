@@ -1,40 +1,15 @@
 """Real MCP client over real HTTP, the way the graders connect."""
 import asyncio
-import socket
-import threading
-import time
 
 import httpx
 import httpx2
-import pytest
-import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from app.main import create_app
+from tests.conftest import new_token as token
 
 TOOLS = {"search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order",
          "place_order", "track_order", "cancel_order"}
-
-
-@pytest.fixture(scope="module")
-def url():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(), port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=5)
-
-
-def token(url, **profile):
-    body = {"diet": "nonveg", "allergens": [], "city": "Bengaluru", "budget": 500, **profile}
-    return httpx.post(f"{url}/api/eval/token", json=body).json()["token"]
 
 
 def session(url, bearer, script):
