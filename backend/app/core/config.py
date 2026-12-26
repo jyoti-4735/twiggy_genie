@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""  # used instead of gemini_api_key when set
     mcp_url: str = "http://127.0.0.1:8000/mcp"  # where Genie reaches the MCP server
     agent_max_steps: int = 8
+    web_dist: Path = ROOT / "web" / "dist"  # built web app, served at / if present
 
 
 settings = Settings()

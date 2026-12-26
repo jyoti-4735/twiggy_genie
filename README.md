@@ -7,8 +7,8 @@ Food ordering for AI assistants: a commerce API, an MCP server and a web agent.
 | 1. Commerce API, auth, safety rules | Done |
 | 2. MCP server (`/mcp`) | Done |
 | 3. Genie agent | Done |
-| 4. Web app | Next |
-| 5. Evals | - |
+| 4. Web app | Done |
+| 5. Evals | Next |
 | 6. Deployment and bonus | - |
 
 ## Run
@@ -56,6 +56,20 @@ URL and add the `Authorization` header.
   "env": {"AUTH": "Bearer <token>"}}}}
 ```
 
+## Web app
+
+Needs Node 20.19+ or 22.12+.
+
+```bash
+cd web
+npm install
+npm run build        # then start the backend and open http://localhost:8000
+```
+
+While editing the UI, run `npm run dev` with the backend on port 8000 and open the URL it prints.
+It has sign-up and login, profile, chat with a tool trace, a live cart, order tracking pushed
+over server-sent events, and voice input and read-aloud (speech input needs Chrome or Edge).
+
 ## Chat with Genie
 
 Put `GEMINI_API_KEY=...` in `backend/.env`, start the server, then in a second terminal:
@@ -80,6 +94,7 @@ backend/app/
   mcp/        the eight MCP tools
   agent/      Genie: agent loop, guards, LLM client, terminal chat
 backend/tests/
+web/          React app (Vite, TypeScript)
 data/         the provided dataset
 docs/         ARCHITECTURE.md
 ```

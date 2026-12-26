@@ -116,3 +116,13 @@ def test_status_advances(client, make_user, monkeypatch):
     monkeypatch.setattr(settings, "sim_seconds_per_minute", 1e-9)
     res = client.get(f"/api/orders/{order['order_id']}", headers=auth).json()
     assert res["status"] == "DELIVERED" and not res["can_cancel"]
+
+
+def test_order_events_stream(client, make_user, monkeypatch):
+    auth, other = make_user(), make_user()
+    add(client, auth, "D0001")
+    order = place(client, auth, preview(client, auth).json()["confirmation_id"]).json()
+    monkeypatch.setattr(settings, "sim_seconds_per_minute", 1e-9)
+    url = f"/api/orders/{order['order_id']}/events"
+    assert client.get(url, headers=other).status_code == 404
+    assert '"status": "DELIVERED"' in client.get(url, headers=auth).text

@@ -1,9 +1,13 @@
+import asyncio
+import json
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from fastapi.responses import StreamingResponse
 
 from app import schemas
 from app.api.deps import DB, CurrentUser
+from app.core.db import SessionLocal
 from app.services import cart, catalog, orders
 
 router = APIRouter(prefix="/api", tags=["commerce"])
@@ -57,3 +61,23 @@ def track(order_id: str, db: DB, user: CurrentUser):
 @router.post("/orders/{order_id}/cancel", response_model=schemas.OrderOut)
 def cancel(order_id: str, db: DB, user: CurrentUser):
     return orders.cancel(db, user, order_id)
+
+
+@router.get("/orders/{order_id}/events")
+def order_events(order_id: str, db: DB, user: CurrentUser):
+    """Server-sent events: one message each time the order status changes."""
+    orders.track(db, user, order_id)  # 404 before the stream starts
+
+    async def events():
+        last = None
+        for _ in range(3600):
+            with SessionLocal() as session:
+                order = orders.track(session, user, order_id)
+            if order.status != last:
+                last = order.status
+                yield f"data: {json.dumps(order.model_dump(), ensure_ascii=False)}\n\n"
+            if order.status in ("DELIVERED", "CANCELLED"):
+                return
+            await asyncio.sleep(1)
+
+    return StreamingResponse(events(), media_type="text/event-stream")

@@ -1,5 +1,6 @@
 import copy
 import json
+import logging
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
@@ -37,6 +38,10 @@ async def chat(body: ChatMessage, user: CurrentUser, db: DB, llm=Depends(get_llm
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
         except LLMError as exc:
             yield f"data: {json.dumps({'type': 'error', 'text': str(exc)})}\n\n"
+        except Exception:  # the stream has started, so report inside it
+            logging.getLogger(__name__).exception("chat turn failed")
+            text = "Something went wrong. Please try again."
+            yield f"data: {json.dumps({'type': 'error', 'text': text})}\n\n"
         finally:
             with SessionLocal() as session:
                 session.merge(models.ChatSession(user_id=user.id, state=state))

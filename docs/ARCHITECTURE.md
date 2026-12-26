@@ -55,6 +55,15 @@ The model picks tools; code decides what is allowed.
 - **Limits of this:** the patterns understand common English phrasing and a few Hinglish
   words. Other wording relies on the model and on the profile rules enforced by the server.
 
+## Web app
+
+React, built to static files and served by the same FastAPI service, so there is one thing to
+deploy and no CORS. Chat and order status are server-sent events read with `fetch`, because
+`EventSource` cannot send a bearer token. Tool calls stream as they happen; the reply text
+arrives whole. The confirm button just sends "yes", so it goes through the same code gate.
+The token is kept in `localStorage`: simple, but readable by any injected script. React escapes
+all text and the app loads no third-party scripts.
+
 ## Assumptions
 
 - Orders are delivered only within the user's city.

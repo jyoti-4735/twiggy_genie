@@ -144,6 +144,8 @@ class Genie:
                 self.usage["tool_calls"] -= 1  # UI refresh, not an agent decision
                 if ok:
                     yield {"type": "cart", "cart": cart}
+        if self.state["pending"]:  # lets the UI show a confirm button
+            yield {"type": "confirm", "total": self.state["pending"]["total"]}
         yield {"type": "done", "usage": self.usage}
 
     def _say(self, message: str, reply: str) -> dict:
