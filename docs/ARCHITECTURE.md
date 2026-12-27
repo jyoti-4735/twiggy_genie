@@ -1,12 +1,47 @@
 # Architecture
 
-```
-REST routes ─┐
-MCP tools   ─┼─> services ─> domain rules ─> database
-Genie agent ─┘   (agent reaches services only through MCP tools)
+```mermaid
+flowchart LR
+  Web[React web app] -->|REST and SSE| API[FastAPI]
+  Client[MCP client: Claude, Cursor, Inspector] -->|/mcp with bearer token| MCP[MCP tools]
+  API --> Genie[Genie agent]
+  Genie -->|/mcp| MCP
+  Genie -->|tool calling| LLM[Gemini]
+  API --> Services[Services and domain rules]
+  MCP --> Services
+  Services --> DB[(Postgres on Neon, SQLite locally)]
 ```
 
 Rules live in `services/` and `domain/`, so no entry point can skip them.
+
+## Data model
+
+```mermaid
+erDiagram
+  users ||--o{ api_tokens : has
+  users ||--o{ cart_items : has
+  users ||--o{ confirmations : has
+  users ||--o{ orders : places
+  users ||--o| chat_sessions : has
+  restaurants ||--o{ dishes : serves
+  dishes ||--o{ cart_items : in
+  restaurants ||--o{ orders : receives
+  orders ||--|{ order_items : contains
+```
+
+- Every cart, confirmation, order and chat row carries a `user_id`, which comes from the token.
+- `order_items` copies name and price, so history does not change when a menu does.
+- A cart is its `cart_items`; the one-restaurant rule is enforced in the service.
+
+## Trade-offs
+
+| Choice | Gain | Cost |
+|---|---|---|
+| Opaque tokens, hashed, not JWT | Can be revoked; simple | A database read per request |
+| Status computed from time | No worker; survives restarts | Not event-driven |
+| One service for API, MCP and web | One deploy, no CORS | Parts cannot scale separately |
+| Pattern matching for chat restrictions | Predictable and testable | Misses unusual phrasing |
+| `create_all`, no migrations | Less setup | Schema changes need manual work |
 
 ## Decisions
 

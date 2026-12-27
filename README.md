@@ -16,16 +16,39 @@ curl -X POST https://twiggy-genie-o487.onrender.com/api/eval/token -H 'content-t
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
-| Step | Status |
+## Test login
+
+Web app: `demo.twiggy@example.com` / `TwiggyDemo123` (vegetarian, peanut allergy, Bengaluru).
+It is a shared demo account. For API and MCP tests, create a token as above.
+
+## Feature status
+
+| Item | Status |
 |---|---|
-| 1. Commerce API, auth, safety rules | Done |
-| 2. MCP server (`/mcp`) | Done |
-| 3. Genie agent | Done |
-| 4. Web app | Done |
-| 5. Evals | Done |
-| 6. Deployment and bonus | Done |
+| M1 Auth and profile | Done |
+| M2 Commerce API and order simulator | Done |
+| M3 MCP server, 8 tools | Done |
+| M4 Genie agent | Done |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, 40 intents |
+| G1 Streaming and tool trace | Partly: tool steps stream; reply text arrives whole |
+| G2 Preference memory | Not built |
+| G3 Live order tracking | Done (server-sent events) |
+| Voice (bonus) | Speech input (Chrome, Edge) and read-aloud |
+| Hinglish (bonus) | Partly: the model handles it; code-level checks know mostly English phrases |
+| Group orders, time or weather suggestions | Not built |
+
+## AI usage log
+
+| Who | What |
+|---|---|
+| Claude (Anthropic), in step-by-step sessions | Wrote the application code, tests, deployment files and documents; diagnosed eval failures and fixed them |
+| Me | Ran the tests and app locally, reported errors, ran the evals with my own API key, set up Neon and Render, deployed, and checked the live site and MCP server |
+| Gemini 3.5 Flash-Lite | The model Genie uses at run time |
 
 ## Run
+
+Settings are listed in `backend/.env.example`; copy it to `backend/.env`.
 
 ```bash
 cd backend
