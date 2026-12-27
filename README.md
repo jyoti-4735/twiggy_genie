@@ -2,6 +2,20 @@
 
 Food ordering for AI assistants: a commerce API, an MCP server and a web agent.
 
+**Live:** https://twiggy-genie-o487.onrender.com
+
+| | |
+|---|---|
+| MCP endpoint | `https://twiggy-genie-o487.onrender.com/mcp` |
+| Test token | `POST https://twiggy-genie-o487.onrender.com/api/eval/token` |
+
+The free instance sleeps when idle, so the first request can take about a minute.
+
+```bash
+curl -X POST https://twiggy-genie-o487.onrender.com/api/eval/token -H 'content-type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
 | Step | Status |
 |---|---|
 | 1. Commerce API, auth, safety rules | Done |
@@ -9,7 +23,7 @@ Food ordering for AI assistants: a commerce API, an MCP server and a web agent.
 | 3. Genie agent | Done |
 | 4. Web app | Done |
 | 5. Evals | Done |
-| 6. Deployment and bonus | Next |
+| 6. Deployment and bonus | Done |
 
 ## Run
 
