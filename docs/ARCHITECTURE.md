@@ -64,6 +64,18 @@ arrives whole. The confirm button just sends "yes", so it goes through the same 
 The token is kept in `localStorage`: simple, but readable by any injected script. React escapes
 all text and the app loads no third-party scripts.
 
+## Evals
+
+The scorer has its own copy of the diet and allergen rule, so a bug in the app's rule cannot
+hide itself. Where the dataset has nothing that satisfies a request (for example, no biryani at
+any open restaurant in Delhi), the correct result is a reply with no cart.
+
+## Deployment
+
+One Docker service serves the API, MCP and web app; Postgres is external, so restarts lose no
+data. `/api/eval/token` and sign-up are open and there is no rate limit, so anyone with the URL
+can use up the model quota. A real launch needs per-user and per-IP limits.
+
 ## Assumptions
 
 - Orders are delivered only within the user's city.

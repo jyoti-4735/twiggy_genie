@@ -53,7 +53,7 @@ def _as_user[T](action: Callable[[Session, models.User], T]) -> T:
 
 def build_mcp() -> MCPServer:
     mcp = MCPServer(
-        "twiggy", instructions=INSTRUCTIONS, token_verifier=TwiggyTokens(),
+        "twiggy", instructions=INSTRUCTIONS, log_level="WARNING", token_verifier=TwiggyTokens(),
         auth=AuthSettings(issuer_url=settings.public_url, resource_server_url=None),
     )
 

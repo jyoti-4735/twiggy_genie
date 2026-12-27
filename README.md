@@ -8,8 +8,8 @@ Food ordering for AI assistants: a commerce API, an MCP server and a web agent.
 | 2. MCP server (`/mcp`) | Done |
 | 3. Genie agent | Done |
 | 4. Web app | Done |
-| 5. Evals | Next |
-| 6. Deployment and bonus | - |
+| 5. Evals | Done |
+| 6. Deployment and bonus | Next |
 
 ## Run
 
@@ -82,6 +82,53 @@ python -m app.agent.cli --diet veg --allergens peanut
 The web app will use `POST /api/chat`, which streams server-sent events. To use another
 OpenAI-compatible provider set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`.
 If the server runs on another port, set `MCP_URL`.
+
+## Evals
+
+With `GEMINI_API_KEY` in `backend/.env`:
+
+```bash
+cd backend
+python ../evals/run.py --limit 30            # writes evals/REPORT.md and results.json
+python ../evals/run.py --limit 30 --resume   # retry only those that errored
+```
+
+The script starts its own server on a temporary database and calls `/api/chat`. It judges each
+intent from cart previews and orders checked against the dataset. Model output varies, so runs
+can differ. Latency includes rate-limit retries. Cost uses list prices passed as
+`--price-in` and `--price-out`; check them against your provider.
+
+### Results
+
+`gemini-3.5-flash-lite`, run on 27 December 2026. "Before" covers the first 30 intents; "after"
+covers all 40 (31-40 run with `--resume`).
+
+| Metric | Before | After |
+|---|---|---|
+| Task success | 26/30 (87%) | 40/40 (100%) |
+| Constraint violations | 0 | 0 |
+| Average tool calls | 2.5 | 2.7 |
+| Latency per intent, median / p90 | 7.3s / 16.9s | 5.9s / 14.9s |
+| Cost per intent, list price | $0.0024 | $0.0026 |
+
+**The failures and the fix.** For "jain food, gluten free" (three intents) Genie found safe
+dishes but asked permission instead of building a cart. For "something nice" it did the
+opposite and picked dishes. The ask-or-act rule in the prompt was too vague, so both cases were
+spelled out and every intent was run again. No safety rule was broken either way.
+
+**Read 100% with care.** The prompt was changed after seeing these intents, the 40 samples
+repeat a few phrasings across cities, and the scorer is our own. It is not a measure of how
+Genie handles requests it has not seen.
+
+## Deploy (Render + Neon, free plans)
+
+1. Create a Postgres database at neon.com (Singapore region) and copy its connection string.
+2. On render.com choose New, then Blueprint, and select this repository (`render.yaml`).
+3. Enter `DATABASE_URL` and `GEMINI_API_KEY` when asked. The data is seeded on first start.
+4. Test tokens: `POST https://<your-app>.onrender.com/api/eval/token`; MCP endpoint: `/mcp`.
+
+A free Render service sleeps when idle, so the first request after a pause is slow. An uptime
+monitor calling `/health` every 10 minutes keeps it awake.
 
 ## Layout
 
